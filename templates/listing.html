@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_card.html" import card %}
+{% block title %}{{ l.title }}{% endblock %}
+{% block body %}
+<div class="crumbs"><a href="/">Home</a> › <a href="{{ url_for('index', category=l.category) }}">{{ l.category }}</a> › {{ l.title }}</div>
+<div class="detail">
+  <div class="gallery">
+    <div class="main">{% if imgs %}<img id="mainimg" src="{{ url_for('static', filename='uploads/' ~ imgs[0].filename) }}" alt="{{ l.title }}">{% else %}<div class="noimg big">No photo</div>{% endif %}
+      {% if l.status=='sold' %}<span class="ribbon">SOLD</span>{% endif %}</div>
+    {% if imgs|length > 1 %}<div class="thumbs">{% for i in imgs %}<img class="t" src="{{ url_for('static', filename='uploads/' ~ i.filename) }}" alt="">{% endfor %}</div>{% endif %}
+    <h3>Description</h3><p class="desc">{{ l.description }}</p>
+  </div>
+  <aside class="buy">
+    <div class="price big">{{ l.price|kes }}</div>
+    <div class="muted">{{ 'Negotiable' if l.negotiable else 'Fixed price' }}</div>
+    <h1>{{ l.title }}</h1>
+    <ul class="facts"><li><b>Condition</b>{{ l.condition }}</li><li><b>Category</b>{{ l.category }}</li>
+      <li><b>Location</b>{{ l.location }}</li><li><b>Posted</b>{{ l.created_at|ago }}</li><li><b>Views</b>{{ l.views }}</li></ul>
+    <div class="seller"><div class="avatar">{{ l.seller_name[0]|upper }}</div>
+      <div><a href="{{ url_for('profile', uid=l.user_id) }}"><b>{{ l.seller_name }}</b></a><div class="muted">Member since {{ l.seller_since[:4] }}</div></div></div>
+    {% if me and me.id == l.user_id %}
+      <a class="btn block" href="{{ url_for('edit', lid=l.id) }}">Edit listing</a>
+    {% elif l.status == 'active' %}
+      {% if me %}
+        <form method="post" action="{{ url_for('send_message', lid=l.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <textarea name="body" rows="3" maxlength="1000" required placeholder="Hi, is this still available?"></textarea>
+          <button class="btn primary block">Message seller</button></form>
+        {% if l.seller_phone %}<button class="btn block" data-reveal="{{ l.seller_phone }}">Show phone number</button>{% endif %}
+        <form method="post" action="{{ url_for('toggle_fav', lid=l.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn block">{{ '♥ Saved' if fav else '♡ Save item' }}</button></form>
+      {% else %}<a class="btn primary block" href="{{ url_for('login', next=request.path) }}">Log in to contact seller</a>{% endif %}
+    {% else %}<div class="flash error">This item is no longer available.</div>{% endif %}
+    <div class="safety"><b>Stay safe:</b> meet in a busy public place, inspect the item first, pay only when you're happy. Never pay in advance.</div>
+    {% if me and me.id != l.user_id %}<details><summary>Report this listing</summary>
+      <form method="post" action="{{ url_for('report', lid=l.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="reason" maxlength="500" required placeholder="What's wrong?"><button class="btn small">Send</button></form></details>{% endif %}
+  </aside>
+</div>
+{% if similar %}<h2>Similar items</h2><div class="grid">{% for s in similar %}{{ card(s) }}{% endfor %}</div>{% endif %}
+{% endblock %}

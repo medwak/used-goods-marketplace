@@ -1,0 +1,17 @@
+{% macro card(l, favs=none) %}
+<article class="card">
+  <a href="{{ url_for('listing', lid=l.id) }}" class="thumb">
+    {% if l.img %}<img loading="lazy" src="{{ url_for('static', filename='uploads/' ~ l.img) }}" alt="{{ l.title }}">{% else %}<div class="noimg">No photo</div>{% endif %}
+    {% if l.status == 'sold' %}<span class="ribbon">SOLD</span>{% endif %}
+  </a>
+  {% if favs is not none and me %}
+  <form method="post" action="{{ url_for('toggle_fav', lid=l.id) }}" class="heart"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <button title="Save" class="{{ 'on' if l.id in favs }}">♥</button></form>
+  {% endif %}
+  <div class="cbody">
+    <div class="price">{{ l.price|kes }}</div>
+    <a class="ctitle" href="{{ url_for('listing', lid=l.id) }}">{{ l.title }}</a>
+    <div class="meta"><span class="tag">{{ l.condition }}</span> {{ l.location }} · {{ l.created_at|ago }}</div>
+  </div>
+</article>
+{% endmacro %}

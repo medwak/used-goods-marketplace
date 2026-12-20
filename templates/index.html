@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_card.html" import card %}
+{% block body %}
+{% if not f.q and not f.category and request.args|length == 0 %}
+<section class="hero"><h1>Great stuff, second time around.</h1><p>Find secondhand phones, furniture, appliances and more from people near you.</p></section>
+<div class="cats">{% for c in CATEGORIES %}<a href="{{ url_for('index', category=c) }}">{{ c }}</a>{% endfor %}</div>
+{% endif %}
+<div class="layout">
+<aside class="filters"><form method="get">
+  <input type="hidden" name="q" value="{{ f.get('q','') }}">
+  <label>Category<select name="category"><option value="">All</option>{% for c in CATEGORIES %}<option {{ 'selected' if f.get('category')==c }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Location<select name="location"><option value="">Anywhere</option>{% for c in LOCATIONS %}<option {{ 'selected' if f.get('location')==c }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Condition<select name="condition"><option value="">Any</option>{% for c in CONDITIONS %}<option {{ 'selected' if f.get('condition')==c }}>{{ c }}</option>{% endfor %}</select></label>
+  <div class="row2"><label>Min KES<input type="number" min="0" name="min" value="{{ f.get('min','') }}"></label><label>Max KES<input type="number" min="0" name="max" value="{{ f.get('max','') }}"></label></div>
+  <label>Sort<select name="sort">{% for v,t in [('new','Newest'),('low','Price: low to high'),('high','Price: high to low'),('pop','Most viewed')] %}<option value="{{ v }}" {{ 'selected' if f.get('sort','new')==v }}>{{ t }}</option>{% endfor %}</select></label>
+  <button class="btn primary block">Apply</button>
+  <a class="reset" href="{{ url_for('index') }}">Clear all</a>
+</form></aside>
+<section>
+  <h2 class="count">{{ total }} item{{ '' if total==1 else 's' }}{% if f.get('q') %} for “{{ f.q }}”{% endif %}</h2>
+  {% if listings %}<div class="grid">{% for l in listings %}{{ card(l, favs) }}{% endfor %}</div>
+  {% else %}<div class="empty">Nothing matches yet. Try fewer filters, or <a href="{{ url_for('sell') }}">sell something</a>.</div>{% endif %}
+  {% if pages > 1 %}<div class="pager">
+    {% if page > 1 %}<a href="{{ url_for('index', page=page-1, **qs) }}">← Prev</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('index', page=page+1, **qs) }}">Next →</a>{% endif %}
+  </div>{% endif %}
+</section></div>
+{% endblock %}

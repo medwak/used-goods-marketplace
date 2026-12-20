@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Messages{% endblock %}
+{% block body %}<h1>Messages</h1>
+{% if not threads %}<div class="empty">No conversations yet.</div>{% endif %}
+<div class="rows">{% for t in threads %}
+<a class="rowitem thread {{ 'unread' if t.unread }}" href="{{ url_for('thread', lid=t.listing_id, other=t.other_id) }}">
+  <div class="avatar">{{ t.other[0]|upper }}</div>
+  <div class="grow"><b>{{ t.other }}</b> <span class="muted">· {{ t.title }}</span><div class="snip">{{ t.body }}</div></div>
+  <div class="muted">{{ t.at|ago }}{% if t.unread %} <b class="badge">{{ t.unread }}</b>{% endif %}</div></a>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% from "_card.html" import card %}{% block title %}Saved{% endblock %}
+{% block body %}<h1>Saved items</h1>
+{% if listings %}<div class="grid">{% for l in listings %}{{ card(l, favs) }}{% endfor %}</div>
+{% else %}<div class="empty">Tap the ♥ on any item to save it here.</div>{% endif %}{% endblock %}

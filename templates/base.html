@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Pata Pre-Loved{% endblock %} · Pata Pre-Loved</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body>
+<header class="nav"><div class="wrap navin">
+  <a class="logo" href="{{ url_for('index') }}">♻ Pata<span>Pre-Loved</span></a>
+  <form class="search" action="{{ url_for('index') }}">
+    <input name="q" value="{{ request.args.get('q','') }}" placeholder="Search phones, sofas, bikes…" aria-label="Search">
+    <button>Search</button>
+  </form>
+  <nav class="links">
+    {% if me %}
+      <a href="{{ url_for('favorites') }}">♥ Saved</a>
+      <a href="{{ url_for('inbox') }}">Messages{% if unread %}<b class="badge">{{ unread }}</b>{% endif %}</a>
+      <a href="{{ url_for('my_listings') }}">My items</a>
+      <form method="post" action="{{ url_for('logout') }}" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Log out</button></form>
+    {% else %}
+      <a href="{{ url_for('login') }}">Log in</a>
+      <a href="{{ url_for('register') }}">Sign up</a>
+    {% endif %}
+    <a class="btn primary" href="{{ url_for('sell') }}">+ Sell</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block body %}{% endblock %}
+</main>
+<footer class="foot"><div class="wrap">Buy smart, sell fast, waste less. · Meet in public places, inspect before you pay, and never send money in advance.</div></footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

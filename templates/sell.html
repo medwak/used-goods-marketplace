@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Sell an item' }}{% endblock %}
+{% block body %}
+<form method="post" enctype="multipart/form-data" class="panel formcol">
+  <h1>{{ 'Edit listing' if editing else 'Sell an item' }}</h1>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Title<input name="title" maxlength="100" required value="{{ l.get('title','') }}" placeholder="e.g. Samsung Galaxy A54, 128GB"></label>
+  <div class="row2">
+    <label>Category<select name="category" required><option value="">Select…</option>{% for c in CATEGORIES %}<option {{ 'selected' if l.get('category')==c }}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Condition<select name="condition" required><option value="">Select…</option>{% for c in CONDITIONS %}<option {{ 'selected' if l.get('condition')==c }}>{{ c }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="row2">
+    <label>Price (KES)<input type="number" name="price" min="0" required value="{{ l.get('price','') }}"></label>
+    <label>Location<select name="location">{% for c in LOCATIONS %}<option {{ 'selected' if l.get('location')==c }}>{{ c }}</option>{% endfor %}</select></label>
+  </div>
+  <label class="check"><input type="checkbox" name="negotiable" value="1" {{ 'checked' if l.get('negotiable') }}> Price is negotiable</label>
+  <label>Description<textarea name="description" rows="6" maxlength="3000" required placeholder="Age, brand, any faults, reason for selling…">{{ l.get('description','') }}</textarea></label>
+  {% if editing and imgs %}<div><b>Current photos</b> <span class="muted">(tick to delete)</span><div class="editimgs">
+    {% for i in imgs %}<label><img src="{{ url_for('static', filename='uploads/' ~ i.filename) }}"><input type="checkbox" name="delete_img" value="{{ i.id }}"></label>{% endfor %}</div></div>{% endif %}
+  <label>Photos (up to 6 total, JPG/PNG/WebP)<input type="file" name="images" accept="image/*" multiple {{ '' if editing else 'required' }}></label>
+  <div id="preview" class="editimgs"></div>
+  <button class="btn primary">{{ 'Save changes' if editing else 'Post item' }}</button>
+</form>
+{% endblock %}

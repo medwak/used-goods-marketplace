@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Sign up{% endblock %}
+{% block body %}<form method="post" class="panel formcol narrow"><h1>Create account</h1>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Full name<input name="name" required value="{{ f.get('name','') }}"></label>
+<label>Email<input type="email" name="email" required value="{{ f.get('email','') }}"></label>
+<label>Phone (optional, shown only to logged-in buyers)<input name="phone" placeholder="07XX XXX XXX" value="{{ f.get('phone','') }}"></label>
+<label>Town<select name="location">{% for c in LOCATIONS %}<option {{ 'selected' if f.get('location')==c }}>{{ c }}</option>{% endfor %}</select></label>
+<label>Password (8+ characters)<input type="password" name="password" minlength="8" required></label>
+<button class="btn primary">Sign up</button>
+<p class="muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p></form>{% endblock %}

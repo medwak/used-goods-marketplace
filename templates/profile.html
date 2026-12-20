@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "_card.html" import card %}{% block title %}{{ u.name }}{% endblock %}
+{% block body %}<div class="seller big"><div class="avatar">{{ u.name[0]|upper }}</div><div><h1>{{ u.name }}</h1>
+<div class="muted">{{ u.location or '' }} · Member since {{ u.created_at[:4] }}</div></div></div>
+<h2>{{ listings|length }} active item{{ '' if listings|length==1 else 's' }}</h2>
+<div class="grid">{% for l in listings %}{{ card(l) }}{% endfor %}</div>{% endblock %}
